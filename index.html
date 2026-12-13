@@ -46,8 +46,8 @@
 
   /* ---------- Toast ---------- */
   #toast { position:absolute; left:50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px); transform:translateX(-50%) translateY(20px);
-    max-width:min(560px, 86vw); background:rgba(25,16,8,.9); border:1px solid rgba(255,207,74,.5); border-radius:14px;
-    padding:10px 14px; font-size:14px; line-height:1.4; opacity:0; transition:all .35s; pointer-events:none; }
+    max-width:min(460px, 86vw); background:rgba(25,16,8,.72); border:1px solid rgba(255,207,74,.35); border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3); backdrop-filter:blur(4px);
+    padding:6px 14px; font-size:13px; line-height:1.35; opacity:0; transition:all .35s; pointer-events:none; }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   #toast b { color:var(--gold); }
 
@@ -1185,6 +1185,18 @@ function addParticles(x, y, n, type, color, spd) {
     particles.push(p);
   }
 }
+function drawFloat(c, f) { // nhãn nổi dạng viên thuốc nhỏ, gọn
+  const k = f.life / f.max, pop = k < 0.12 ? 0.7 + (k / 0.12) * 0.38 : k < 0.2 ? 1.08 - (k - 0.12) / 0.08 * 0.08 : 1;
+  const fs = Math.max(11, Math.round(f.size * 0.58 * U));
+  c.save(); c.globalAlpha = k > 0.72 ? (1 - k) / 0.28 : 1; c.translate(f.x, f.y); c.scale(pop, pop);
+  c.font = `800 ${fs}px "Segoe UI", system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(f.text).width + fs * 1.1, h = fs * 1.65, r = h / 2;
+  c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 6 * U; c.shadowOffsetY = 2 * U;
+  c.fillStyle = 'rgba(22,16,10,0.72)'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill();
+  c.shadowColor = 'transparent'; c.lineWidth = 1.2 * U; c.strokeStyle = f.color; c.globalAlpha *= 0.85; c.stroke(); c.globalAlpha /= 0.85;
+  c.fillStyle = f.color; c.fillText(f.text, 0, fs * 0.04);
+  c.restore();
+}
 function floatText(x, y, text, color, size) { floats.push({ x, y, text, color: color || '#ffd54f', life: 0, max: 1.4, size: size || 22 }); }
 function explode(x, y, R, chainSource) {
   sfx.boom(); shake = Math.max(shake, 0.5);
@@ -1803,13 +1815,7 @@ function drawEffects() {
     else { c.save(); c.globalAlpha = 1 - k; c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7); c.restore(); }
   }
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const f of floats) {
-    const k = f.life / f.max, sc = k < 0.15 ? 0.6 + k / 0.15 * 0.4 : 1;
-    c.save(); c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.translate(f.x, f.y); c.scale(sc, sc);
-    c.font = `900 ${Math.round(f.size * U)}px "Segoe UI", system-ui, sans-serif`;
-    c.lineWidth = 4 * U; c.strokeStyle = 'rgba(40,20,5,0.9)'; c.strokeText(f.text, 0, 0); c.fillStyle = f.color; c.fillText(f.text, 0, 0);
-    c.restore();
-  }
+  for (const f of floats) drawFloat(c, f);
 }
 let cloudX = [0.1, 0.45, 0.75, 0.95];
 function render(t) {
