@@ -119,6 +119,7 @@
       <button class="hbtn next hidden" id="btnNext">Sang màn ➜</button>
       <button class="hbtn" id="btnDyn" title="Thuốc nổ (phím D)">🧨<span id="hDyn">0</span></button>
       <button class="hbtn" id="btnPause" title="Tạm dừng (phím P)">⏸</button>
+      <button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button>
       <button class="hbtn" id="btnMute" title="Âm thanh">🔊</button>
       <button class="hbtn" id="btnFs" title="Toàn màn hình">⛶</button>
     </div>
@@ -1908,7 +1909,7 @@ function showMenu() {
       </ul>
     </details>
   `);
-  const sync = () => { opts.aim = $('optAim').checked; opts.music = $('optMusic').checked; if (opts.music) startMusic(); else stopMusic(); try { localStorage.setItem('dv2_opts', JSON.stringify(opts)); } catch (e) {} };
+  const sync = () => { opts.aim = $('optAim').checked; opts.music = $('optMusic').checked; setMusic(opts.music); try { localStorage.setItem('dv2_opts', JSON.stringify(opts)); } catch (e) {} };
   $('optAim').onchange = sync; $('optMusic').onchange = sync;
 }
 function showLoading(msg, detail) {
@@ -2069,6 +2070,8 @@ canvas.addEventListener('pointerdown', e => { audio(); if (app === 'play') { e.p
 $('btnDyn').addEventListener('click', e => { e.stopPropagation(); useDynamite(); });
 $('btnNext').addEventListener('click', e => { e.stopPropagation(); if (app === 'play' && score >= target) { if (hook.state === 'swing') endLevel(); else finishing = true; } });
 $('btnPause').addEventListener('click', () => { if (app === 'play') showPause(); else if (app === 'pause') doAction('resume'); });
+function setMusic(on, init) { opts.music = on; try { localStorage.setItem('dv2_opts', JSON.stringify(opts)); } catch (e) {} const b = $('btnMusic'); b.style.opacity = on ? 1 : 0.45; b.style.textDecoration = on ? '' : 'line-through'; b.title = on ? 'Tắt nhạc nền' : 'Bật nhạc nền'; const cb = document.getElementById('optMusic'); if (cb) cb.checked = on; if (init) return; if (on) startMusic(); else stopMusic(); }
+$('btnMusic').addEventListener('click', () => setMusic(!opts.music)); setMusic(opts.music, true);
 $('btnMute').addEventListener('click', () => { setMuted(!muted); $('btnMute').textContent = muted ? '🔇' : '🔊'; if (muted) { stopMusic(); motorStop(); } else startMusic(); });
 $('btnFs').addEventListener('click', () => {
   try { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); else document.exitFullscreen(); } catch (e) {}
