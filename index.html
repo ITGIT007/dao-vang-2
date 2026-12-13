@@ -74,6 +74,7 @@
   .btn.alt { color:#fff; background:linear-gradient(#8d6e57,#5d4331); box-shadow:0 4px 0 #2e1f14, 0 8px 14px rgba(0,0,0,.4); }
   .btn.green { color:#fff; background:linear-gradient(#7be08b,#2f9a4a); box-shadow:0 4px 0 #1d5e2d, 0 8px 14px rgba(0,0,0,.4); }
   .btn.wide { display:block; width:100%; margin:8px 0; }
+  .btn.ghost { background:rgba(255,255,255,.12); color:#fff; box-shadow:none; border:1px solid rgba(255,255,255,.3); text-align:center; }
   .opts { display:flex; flex-direction:column; gap:6px; align-items:flex-start; margin:12px auto 4px; width:fit-content; text-align:left; font-size:14px; color:#fbeedd; }
   .opts label { cursor:pointer; }
   details { text-align:left; background:rgba(0,0,0,.2); border-radius:12px; padding:8px 12px; margin-top:10px; font-size:14px; color:#fbeedd; }
@@ -1890,6 +1891,7 @@ function showMenu() {
     ${b.score ? `<p>🏆 Kỷ lục: <b style="color:#ffcf4a">${b.score}</b> 💰 · tới màn <b style="color:#ffcf4a">${b.level}</b></p>` : ''}
     <button class="btn wide" data-act="cam" data-primary>📷 Chơi bằng cử chỉ tay</button>
     <button class="btn alt wide" data-act="touch">👆 Chơi bằng chạm / chuột</button>
+    ${location.hostname.endsWith('github.io') ? '<a class="btn ghost wide" href="../" style="text-decoration:none;display:inline-block">🏠 Về trang chủ – chọn game khác</a>' : ''}
     <div class="opts">
       <label><input type="checkbox" id="optAim" ${opts.aim ? 'checked' : ''}> Ngắm bằng vị trí tay (chế độ camera)</label>
       <label><input type="checkbox" id="optMusic" ${opts.music ? 'checked' : ''}> Nhạc nền</label>
