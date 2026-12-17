@@ -140,6 +140,47 @@
 
 <script>
 'use strict';
+/* Cây chân thực: thân có vỏ, cành toả, tán gồm nhiều chùm lá nhỏ đổ bóng theo hướng nắng (trái-trên) */
+function realTree(g, x, y, s, R, kind) {
+  if (kind === 'pine') {
+    g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(x + 0.25 * s, y, 0.55 * s, 0.08 * s, 0, 0, Math.PI * 2); g.fill();
+    const tg = g.createLinearGradient(x - 0.08 * s, 0, x + 0.08 * s, 0); tg.addColorStop(0, '#6b4a33'); tg.addColorStop(1, '#3b2618'); g.fillStyle = tg; g.fillRect(x - 0.07 * s, y - 2.4 * s, 0.14 * s, 2.4 * s);
+    const tiers = 9;
+    for (let i = 0; i < tiers; i++) {
+      const k = i / (tiers - 1), yy = y - 0.45 * s - k * 2.3 * s, w = (0.95 - k * 0.8) * s;
+      for (let j = 0; j < 14; j++) {
+        const side = j % 2 ? 1 : -1, d = (0.25 + R() * 0.75) * w, px = x + side * d, py = yy + d * 0.28 + R() * 0.08 * s, lit = side < 0 ? 1 : 0;
+        g.strokeStyle = lit ? (R() < 0.5 ? '#3f7a4c' : '#2f6a3e') : (R() < 0.5 ? '#1e4a2c' : '#173d24'); g.lineWidth = (0.05 + R() * 0.04) * s;
+        g.beginPath(); g.moveTo(x, yy - 0.05 * s); g.quadraticCurveTo(x + side * d * 0.6, yy - 0.02 * s, px, py); g.stroke();
+        for (let n = 0; n < 4; n++) { const t = 0.3 + n * 0.2, nx = x + side * d * t, ny = yy + (py - yy) * t; g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx + side * 0.08 * s, ny + 0.1 * s); g.stroke(); }
+      }
+    }
+    g.fillStyle = '#2f6a3e'; g.beginPath(); g.moveTo(x - 0.08 * s, y - 2.6 * s); g.lineTo(x, y - 2.95 * s); g.lineTo(x + 0.08 * s, y - 2.6 * s); g.fill();
+    return;
+  }
+  // cây lá rộng
+  g.fillStyle = 'rgba(0,0,0,0.2)'; g.beginPath(); g.ellipse(x + 0.3 * s, y, 0.75 * s, 0.1 * s, 0, 0, Math.PI * 2); g.fill();
+  const tg = g.createLinearGradient(x - 0.1 * s, 0, x + 0.12 * s, 0); tg.addColorStop(0, '#7a5a3c'); tg.addColorStop(0.5, '#5b4129'); tg.addColorStop(1, '#33241a');
+  g.fillStyle = tg; g.beginPath(); g.moveTo(x - 0.13 * s, y); g.quadraticCurveTo(x - 0.06 * s, y - 0.6 * s, x - 0.06 * s, y - 1.15 * s); g.lineTo(x + 0.06 * s, y - 1.15 * s); g.quadraticCurveTo(x + 0.06 * s, y - 0.6 * s, x + 0.14 * s, y); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(30,18,10,0.45)'; g.lineWidth = 0.012 * s; for (let i = 0; i < 4; i++) { const xx = x - 0.05 * s + i * 0.03 * s; g.beginPath(); g.moveTo(xx, y - 0.05 * s); g.lineTo(xx + (R() - 0.5) * 0.02 * s, y - 1.0 * s); g.stroke(); }
+  g.strokeStyle = '#4a3322'; g.lineCap = 'round';
+  const tips = [];
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.42 + (R() - 0.5) * 0.2, l = (0.55 + R() * 0.35) * s, sx = x, sy = y - (0.95 + R() * 0.2) * s, ex = sx + Math.cos(a) * l, ey = sy + Math.sin(a) * l; g.lineWidth = 0.06 * s; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + Math.cos(a) * l * 0.4, sy + Math.sin(a) * l * 0.6, ex, ey); g.stroke(); tips.push([ex, ey]); }
+  g.lineCap = 'butt';
+  const cx = x, cy = y - 1.75 * s, rx = 0.95 * s, ry = 0.8 * s, cols = ['#24461b', '#2f5a22', '#3b6e2a', '#4b8434', '#5e9a3f', '#7ab24f'];
+  // lớp tối phía sau -> lớp sáng phía trước, mỗi chùm lá là nhiều đốm nhỏ
+  for (let layer = 0; layer < 4; layer++) {
+    const n = 26 - layer * 3;
+    for (let i = 0; i < n; i++) {
+      const a = R() * Math.PI * 2, rr = Math.sqrt(R()), px = cx + Math.cos(a) * rx * rr * (1 - layer * 0.1), py = cy + Math.sin(a) * ry * rr * (1 - layer * 0.1) + layer * 0.04 * s;
+      const light = clamp((-(px - cx) / rx - (py - cy) / ry) * 0.5 + 0.5, 0, 1), ci = clamp(Math.round(layer * 0.9 + light * 2.4), 0, cols.length - 1);
+      const cr = (0.16 + R() * 0.12) * s;
+      for (let k = 0; k < 6; k++) { const lx = px + (R() - 0.5) * cr * 1.6, ly = py + (R() - 0.5) * cr * 1.3; g.fillStyle = cols[clamp(ci + (R() < 0.3 ? 1 : 0) - (R() < 0.2 ? 1 : 0), 0, cols.length - 1)]; g.beginPath(); g.ellipse(lx, ly, cr * (0.35 + R() * 0.25), cr * (0.25 + R() * 0.2), R() * 3, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  for (const [tx, ty] of tips) if (ty > cy + ry * 0.3) { g.fillStyle = '#3b6e2a'; g.beginPath(); g.arc(tx, ty, 0.14 * s, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = 'rgba(255,255,220,0.12)'; g.beginPath(); g.ellipse(cx - rx * 0.35, cy - ry * 0.4, rx * 0.45, ry * 0.3, -0.4, 0, Math.PI * 2); g.fill();
+}
 /* =====================================================================
    ĐÀO VÀNG 2 — Thợ mỏ cử chỉ
    Điều khiển: camera (MediaPipe Gesture Recognizer) hoặc chạm/chuột/bàn phím.
@@ -251,6 +292,7 @@ function buildBackground() {
   for (let i = 0; i < (th.special === 'sea' ? 0 : 14); i++) {
     const x = R() * W; if (Math.abs(x - W / 2) < 120 * U) continue;
     const s = (10 + R() * 14) * U, y = groundY - R() * 8 * U;
+    if (!th.moon && th.special !== 'ice') { realTree(g, x, y, s * 0.7, R, 'pine'); continue; }
     g.fillStyle = th.moon ? '#13241a' : th.special === 'ice' ? '#3f6e66' : '#2f5a2c';
     for (let k = 0; k < 3; k++) {
       g.beginPath(); g.moveTo(x, y - s * (1.9 - k * 0.45)); g.lineTo(x - s * (0.45 + k * 0.12), y - s * (0.7 - k * 0.3)); g.lineTo(x + s * (0.45 + k * 0.12), y - s * (0.7 - k * 0.3)); g.closePath(); g.fill();
