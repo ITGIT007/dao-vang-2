@@ -2197,8 +2197,12 @@ function refreshEffects() {
 /* ------------------------------ Screens ------------------------------ */
 const card = $('card'), screen = $('screen');
 let shopOffers = [], shopHl = -1;
-function showCard(html) { card.innerHTML = html; screen.classList.remove('hidden'); card.scrollTop = 0; }
-function hideCard() { screen.classList.add('hidden'); }
+let autoT = null; function stopAuto() { clearInterval(autoT); autoT = null; const sp = card.querySelector('.autoN'); if (sp) sp.textContent = ''; }
+function armAuto() { const nx = card.querySelector('[data-act=next],[data-act=shop]'); if (!nx) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = nx.dataset.act === 'shop' ? 4 : 10;
+  const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screen.classList.contains('hidden') && card.contains(nx)) doAction(nx.dataset.act, nx); } }; tick(); autoT = setInterval(tick, 1000); }
+card.addEventListener('pointerdown', e => { if (!e.target.closest('[data-act=next],[data-act=shop]')) stopAuto(); });
+function showCard(html) { stopAuto(); card.innerHTML = html; screen.classList.remove('hidden'); card.scrollTop = 0; setTimeout(armAuto, 0); }
+function hideCard() { stopAuto(); screen.classList.add('hidden'); }
 function gestHint(text) { return mode === 'camera' && camReady ? `<div class="gesthint">${text || '👍 Giơ ngón cái giữ 1 giây để tiếp tục'}<div class="thumbbar"><i id="thumbProg"></i></div></div>` : ''; }
 function showMenu() {
   app = 'menu'; $('hud').classList.add('hidden'); $('effects').classList.add('hidden');
@@ -2380,7 +2384,7 @@ function doAction(act, el) {
     case 'touch': startGame('touch'); break;
     case 'begin': beginLevel(); break;
     case 'shop': showShop(); break;
-    case 'buy': buy(+el.dataset.i); break;
+    case 'buy': stopAuto(); buy(+el.dataset.i); break;
     case 'next': nextLevel(); break;
     case 'retry': newGame(); break;
     case 'menu': items = []; showMenu(); break;
