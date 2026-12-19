@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="52c1cf8070e9">
+<meta name="build" content="9715a414bbe0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d12">
 <title>Đào Vàng 2 – Thợ Mỏ Cử Chỉ</title>
@@ -178,11 +178,12 @@
     setTimeout(hide, 3500);
   }
   if (isHome) try { sessionStorage.setItem('apfSeen', 1); } catch (e) { }
+  if (!isHome) try { const slug = location.pathname.split('/').filter(Boolean)[0]; if (slug) { const r = JSON.parse(localStorage.getItem('apf_recent') || '[]').filter(x => x.s !== slug); r.unshift({ s: slug, t: Date.now() }); localStorage.setItem('apf_recent', JSON.stringify(r.slice(0, 10))); } } catch (e) { }
 
   /* ---- Chuyển cảnh khi đi sang trang khác trong bộ game ---- */
   const nativeVT = 'onpagereveal' in window;
   document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.target.closest('button') || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
     if (a.classList.contains('card')) { const h = a.querySelector('.title'); try { sessionStorage.setItem('apfNext', JSON.stringify({ t: h ? h.textContent.replace(/^\S+\s/, '').trim() : '', e: h ? (h.textContent.match(/^\S+/) || [''])[0] : '' })); } catch (er) { } }
     if (nativeVT || reduce) return; e.preventDefault(); document.documentElement.classList.add('apfLeave'); setTimeout(() => { location.href = u.href; }, 180);
