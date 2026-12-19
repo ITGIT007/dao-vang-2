@@ -48,7 +48,8 @@
   #toast { position:absolute; left:50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px); transform:translateX(-50%) translateY(20px);
     max-width:min(460px, 86vw); background:rgba(25,16,8,.72); border:1px solid rgba(255,207,74,.35); border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3); backdrop-filter:blur(4px);
     padding:6px 14px; font-size:13px; line-height:1.35; opacity:0; transition:all .35s; pointer-events:none; }
-  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.dim { opacity:.15 !important; } /* toast-dim */
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   #toast b { color:var(--gold); }
 
   /* ---------- Screens ---------- */
@@ -1529,9 +1530,14 @@ function explode(x, y, R, chainSource) {
   if (lost > 0) floatText(x, y - 20 * U, 'Mất ~' + lost + ' 💰', '#ff8a80', 18);
 }
 function toast(html, ms) {
-  const el = $('toast'); el.innerHTML = html; el.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms || 3800);
+  const el = $('toast'); el.innerHTML = html; el.classList.remove('dim'); el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), Math.min(ms || 3800, 4500));
 }
+/* thông báo: con trỏ hoặc ngón tay lại gần thì mờ đi để không che, chạm vào thì tắt */
+(() => { const near = (x, y, pad) => { const el = document.getElementById('toast'); if (!el || !el.classList.contains('show')) return false; const r = el.getBoundingClientRect(); return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad; };
+  addEventListener('pointermove', e => { const el = document.getElementById('toast'); if (el) el.classList.toggle('dim', near(e.clientX, e.clientY, 36)); }, true);
+  addEventListener('pointerdown', e => { if (near(e.clientX, e.clientY, 0)) document.getElementById('toast').classList.remove('show'); }, true); })();
+
 
 /* ------------------------------ Hook logic ------------------------------ */
 const REST = () => 30 * G;
