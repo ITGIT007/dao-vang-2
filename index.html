@@ -104,6 +104,9 @@
     #cam { width:120px; height:90px; }
     #effects { top: calc(max(8px, env(safe-area-inset-top)) + 70px); }
   }
+/*TIDY-BEGIN*/
+@media (max-width:560px) { #card { padding:14px 12px; border-radius:16px; } #card h1 { font-size:clamp(24px, 7.4vw, 34px); line-height:1.1; } .btn { padding:11px 14px; font-size:15.5px; margin:4px 3px; } }
+/*TIDY-END*/
 </style>
 </head>
 <body>
@@ -2655,5 +2658,6 @@ window.__dv2 = { get state() { return { app, level, score, target, timeLeft: Mat
  wrap('showResult', () => FX.celebrate('coins', 4)); wrap('beginLevel', () => FX.handOnce('dv2', [{ from: () => [innerWidth * 0.5, innerHeight * 0.55], kind: 'tap', text: '⛏️ Chạm màn hình (hoặc phím Space) khi móc chỉ đúng hướng để thả móc' }]));
 })();
 /*FX-END*/</script>
+<script>/*SWREG*/if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});</script>
 </body>
 </html>
