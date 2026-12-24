@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="9715a414bbe0">
+<meta name="build" content="b703e7e7f3f2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d12">
 <title>Đào Vàng 2 – Thợ Mỏ Cử Chỉ</title>
@@ -252,17 +252,30 @@
 <script>/*PERFGUARD*//* PERF GUARD – giữ game mượt trên máy yếu: giới hạn số tiếng cùng lúc, tự hạ độ phân giải khi tụt khung hình,
    giảm tần suất nhận diện tay, tạm dừng âm thanh khi ẩn tab. */
 (function () {
-  const CAP = 48; let live = 0;
-  const SP = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype;
-  if (SP && SP.start) {
-    const st = SP.start, sp = SP.stop;
-    SP.start = function (when, ...a) {
-      if (!this.loop && !this.__pg) {
-        if (live >= CAP) { try { st.call(this, when, ...a); sp.call(this, 0); } catch (e) {} return; }
-        live++; this.__pg = 1; this.addEventListener('ended', () => { live--; try { this.disconnect(); } catch (e) {} }, { once: true });
-      }
-      return st.call(this, when, ...a);
+  const CAP = 72, live = new Set(), AN = window.AudioNode && AudioNode.prototype, SP = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype;
+  if (AN && SP && SP.start) {
+    /* Mỗi tiếng phát xong phải gỡ cả chuỗi (nguồn, bộ lọc, âm lượng, vang), nếu không chúng dồn lại làm âm đục, rè và máy lác. */
+    const cn = AN.connect, dc = AN.disconnect, stop0 = SP.stop, isTail = n => (window.DelayNode && n instanceof DelayNode) || (window.ConvolverNode && n instanceof ConvolverNode) || n === n.context.destination;
+    AN.connect = function (d, ...a) {
+      if (d instanceof AudioNode) { const o = this.__out || (this.__out = new Map()); if (!o.has(d)) { o.set(d, a); d.__in = (d.__in || 0) + 1; } if (d.__off) { d.__off = false; d.__keep = true; heal(d); } }
+      return cn.call(this, d, ...a);
     };
+    AN.disconnect = function (...a) { const o = this.__out; if (o) { if (!a.length) { o.forEach((v, d) => { d.__in--; }); o.clear(); } else if (o.has(a[0])) { o.delete(a[0]); a[0].__in--; } } return dc.apply(this, a); };
+    // nút dùng chung được cắm lại nếu trước đó bị gỡ lúc rảnh
+    function heal(n) { (n.__out || []).forEach((a, d) => { d.__in = (d.__in || 0) + 1; if (d.__off) { d.__off = false; d.__keep = true; heal(d); } cn.call(n, d, ...a); }); }
+    function release(n) { if (n.__off || n.__keep || isTail(n)) return; n.__off = true; try { dc.call(n); } catch (e) { } (n.__out || []).forEach((a, d) => { if (--d.__in <= 0) release(d); }); }
+    const drop = n => { live.delete(n); release(n); };
+    const patch = P => { const st = P.start; P.start = function (when, off, dur) {
+      const t = Math.max(when || 0, this.context.currentTime), b = this.buffer; this.__t0 = t;
+      if (!this.loop && live.size >= CAP) { this.__mute = true; try { st.apply(this, arguments); stop0.call(this, 0); } catch (e) { } release(this); return; }
+      if (this.__end === undefined) this.__end = b && !this.loop ? t + Math.min(dur === undefined ? Infinity : dur, b.duration - (off || 0)) / Math.max(0.05, this.playbackRate.value * 0.5) : Infinity;
+      if (!this.loop) live.add(this); else this.__lp = true;
+      this.addEventListener('ended', () => { drop(this); }, { once: true }); return st.apply(this, arguments);
+    }; };
+    patch(SP); if (window.AudioBufferSourceNode && AudioBufferSourceNode.prototype.hasOwnProperty('start')) patch(AudioBufferSourceNode.prototype);
+    SP.stop = function (when) { if (this.__mute) return; this.__end = Math.max(when || 0, this.context.currentTime); if (this.loop) live.add(this); return stop0.apply(this, arguments); };
+    setInterval(() => { live.forEach(n => { if (n.context.currentTime > n.__end + 0.08) drop(n); }); }, 300);
+    window.__voices = () => live.size;
   }
   const A0 = window.AudioContext || window.webkitAudioContext, ctxs = [];
   if (A0) { const Wr = function (...a) { const c = new A0(...a); ctxs.push(c); return c; }; Wr.prototype = A0.prototype; window.AudioContext = Wr; window.webkitAudioContext = Wr; }
