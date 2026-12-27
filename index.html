@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="ed5f95ee6c7b">
+<meta name="build" content="244e7fc5e0a2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d12">
 <title>Đào Vàng 2 – Thợ Mỏ Cử Chỉ</title>
@@ -217,6 +217,32 @@
   window.apfShowUpdate = showUpd;
   addEventListener('load', () => setTimeout(check, 2500));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+
+  /* ---- Thanh nút trong game: luôn gọn trên một dòng ----
+     Chật thì ẩn chữ trước (chỉ giữ hình và số), rồi mới thu nhỏ. Mỗi ô có title để rê chuột vẫn đọc được. */
+  function hudFit() {
+    const hud = document.getElementById('hud'); if (!hud || hud.classList.contains('hf')) return; hud.classList.add('hf');
+    const st = document.createElement('style'); st.textContent = `
+  #hud.hf { flex-wrap: nowrap !important; align-items: center !important; gap: 6px !important; }
+  #hud.hf > div { flex-wrap: nowrap !important; width: auto !important; order: 0 !important; min-width: 0; flex: 0 1 auto; }
+  #hud.hf > div:last-child { flex: 0 0 auto; margin-left: auto; }
+  @media (max-width: 640px) { #hud.hf #btnMusic, #hud.hf #btnMute, #hud.hf #btnFull, #hud.hf #btnFs { display: none !important; } }
+  #hud.hf .pill { flex: 0 0 auto; } #hud.hf .hbtn { flex: 0 0 auto; white-space: nowrap; }
+  #hud.hf[data-l="1"] .pill:not(:first-child) .hw, #hud.hf[data-l="2"] .hw, #hud.hf[data-l="3"] .hw, #hud.hf[data-l="4"] .hw { display: none; }
+  #hud.hf[data-l="3"], #hud.hf[data-l="4"] { gap: 4px !important; padding-left: 6px; padding-right: 6px; } #hud.hf[data-l="3"] > div, #hud.hf[data-l="4"] > div { gap: 3px !important; }
+  #hud.hf[data-l="3"] .pill, #hud.hf[data-l="4"] .pill { font-size: 13px !important; padding: 1px 6px !important; } #hud.hf[data-l="3"] .hbtn, #hud.hf[data-l="4"] .hbtn { min-width: 32px !important; padding: 0 5px !important; }
+  #hud.hf[data-l="4"] .pill { font-size: 12px !important; padding: 1px 5px !important; flex: 0 1 auto; min-width: 26px; overflow: hidden; text-overflow: ellipsis; }`;
+    document.head.appendChild(st);
+    const EMO = /\p{Extended_Pictographic}|[↶↺▶★◀]/u, LET = /[\p{L}][\p{L}\s.,:-]*/gu; let lv = 0, key = '';
+    const wrap = el => { if (!EMO.test(el.textContent) && !el.querySelector('svg,img,canvas')) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), T = []; let n; while ((n = w.nextNode())) if (!n.parentElement.closest('.hw, b, svg') && /\p{L}/u.test(n.data)) T.push(n);
+      if (!T.length) return; if (!el.title) el.title = el.textContent.trim();
+      for (const t of T) { const f = document.createDocumentFragment(); let i = 0; for (const m of t.data.matchAll(LET)) { if (m.index > i) f.append(t.data.slice(i, m.index)); const s = document.createElement('span'); s.className = 'hw'; s.textContent = m[0]; f.append(s); i = m.index + m[0].length; } if (i < t.data.length) f.append(t.data.slice(i)); t.replaceWith(f); } };
+    const over = () => { if (hud.scrollWidth > hud.clientWidth + 1) return true; const k = [...hud.children].filter(d => d.offsetWidth); for (let i = 0; i < k.length; i++) { if (k[i].scrollWidth > k[i].clientWidth + 1) return true; if (i && k[i].getBoundingClientRect().left < k[i - 1].getBoundingClientRect().right + 2) return true; } return false; };
+    const fit = () => { if (hud.clientWidth) { hud.querySelectorAll('.pill, .hbtn').forEach(wrap); const k = innerWidth + '|' + [...hud.querySelectorAll('.pill, .hbtn')].filter(p => p.offsetWidth).length; if (k !== key) { key = k; lv = 0; } hud.dataset.l = lv; while (lv < 4 && over()) hud.dataset.l = ++lv; } mo.takeRecords(); };
+    const mo = new MutationObserver(fit); mo.observe(hud, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    const again = () => { key = ''; fit(); }; addEventListener('resize', again); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); fit();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hudFit); else hudFit();
 
   /* ---- Rung nhẹ (điện thoại Android) ---- */
   window.apfVibe = p => { try { if (localStorage.getItem('apf_vibe') !== '0' && navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
@@ -2585,7 +2611,7 @@ function refreshEffects() {
 const card = $('card'), screen = $('screen');
 let shopOffers = [], shopHl = -1;
 let autoT = null; function stopAuto() { clearInterval(autoT); autoT = null; const sp = card.querySelector('.autoN'); if (sp) sp.textContent = ''; }
-function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx || nx.querySelector('.autoN')) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = 10;
+function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx || nx.querySelector('.autoN')) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = 3;
   const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screen.classList.contains('hidden') && card.contains(nx)) doAction(nx.dataset.act, nx); } }; tick(); autoT = setInterval(tick, 1000); }
 card.addEventListener('pointerdown', e => { if (!e.target.closest('[data-act=next]')) stopAuto(); });
 function showCard(html) { stopAuto(); card.innerHTML = html; screen.classList.remove('hidden'); card.scrollTop = 0; setTimeout(armAuto, 0); }
