@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="ed5f95ee6c7a">
+<meta name="build" content="ed5f95ee6c7b">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d12">
 <title>Đào Vàng 2 – Thợ Mỏ Cử Chỉ</title>
@@ -2849,6 +2849,7 @@ function doAction(act, el) {
     case 'resume': hideCard(); app = 'play'; $('duoBtns').classList.toggle('hidden', nP !== 2); break;
   }
 }
+card.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) doAction(b.dataset.act, b); });
 function primary() { const b = card.querySelector('[data-primary]'); if (b && !screen.classList.contains('hidden')) b.click(); }
 
 /* ------------------------------ Input ------------------------------ */
