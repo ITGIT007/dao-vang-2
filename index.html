@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="244e7fc5e0a2">
+<meta name="build" content="a99e76c1f477">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d12">
 <title>Đào Vàng 2 – Thợ Mỏ Cử Chỉ</title>
@@ -452,7 +452,7 @@ const saveP = () => { try { localStorage.setItem('dv2_prog', JSON.stringify(PG))
 const upLv = id => PG.up[id] || 0;
 const starN = n => { const b = PG.st[n] || 0; return (b & 1) + (b >> 1 & 1) + (b >> 2 & 1); };
 const allStars = () => { let s = 0; for (let i = 1; i <= NLV; i++) s += starN(i); return s; };
-const isOpen = n => n <= PG.open, silverOf = t => Math.round(t * 1.5 / 50) * 50;
+const isOpen = n => n <= PG.open || n % 5 === 1 || !!((PG.st[n - 1] || 0) & 1) || !!((PG.st[n] || 0) & 1), silverOf = t => Math.round(t * 1.5 / 50) * 50;
 /* hai người chơi: mỗi người một bộ móc, ròng rọc, thợ mỏ, bàn tay */
 let nP = 1, duo = 'team', P = 0;
 const newHook = () => ({ state: 'swing', angle: 0, phase: 0, len: 0, item: null, speed: 0, open: 1, drum: 0, combo: 0, comboShow: 0, score: 0, n: 0 });
@@ -2624,7 +2624,7 @@ function showMenu() {
   showCard(`
     <h1>ĐÀO VÀNG 2</h1>
     <div class="sub">30 màn qua 6 vùng đất, từ mỏ cũ tới mộ cổ khủng long</div>
-    <p>⭐ <b class="gd">${allStars()}</b>/${NLV * 3} · 💰 <b class="gd">${PG.bank}</b> · đã mở tới màn <b class="gd">${PG.open}</b></p>
+    <p>⭐ <b class="gd">${allStars()}</b>/${NLV * 3} · 💰 <b class="gd">${PG.bank}</b> · đã qua <b class="gd">${PG.st.filter ? PG.st.filter(x => x & 1).length : Object.values(PG.st).filter(x => x & 1).length}</b> màn</p>
     <button class="btn wide" data-act="cam" data-primary>📷 Chơi bằng cử chỉ tay</button>
     <button class="btn alt wide" data-act="touch">👆 Chơi bằng chạm / chuột</button>
     <div class="row3"><button class="btn green" data-act="duo">👥 Hai người</button><button class="btn alt" data-act="store">🛒 Nâng cấp</button><button class="btn alt" data-act="cards">📖 Sưu tập</button><button class="btn alt" data-act="rank">🏆 Hạng</button></div>
@@ -2661,10 +2661,10 @@ function showDuo() {
     <button class="btn" data-act="duotouch" data-primary>👆 Chạm / phím</button><button class="btn alt" data-act="duocam">📷 Hai bàn tay</button><button class="btn alt" data-act="menu">Về menu</button>`);
 }
 let mapReg = 0;
-const nextOpen = () => { for (let i = 1; i <= PG.open; i++) if (!((PG.st[i] || 0) & 1)) return i; return PG.open; };
+const nextOpen = () => { if (PG.reg != null) { const a = PG.reg * 5 + 1; for (let i = a; i < a + 5; i++) if (!((PG.st[i] || 0) & 1)) return i; } for (let i = 1; i <= PG.open; i++) if (!((PG.st[i] || 0) & 1)) return i; return PG.open; };
 function showMap(reg) {
-  app = 'map'; $('hud').classList.add('hidden'); $('effects').classList.add('hidden'); $('duoBtns').classList.add('hidden'); const nx = nextOpen();
-  mapReg = reg === undefined ? Math.floor((nx - 1) / 5) : reg; const th = LV[mapReg * 5][0]; if (themeIdx !== th) { themeIdx = th; items = []; buildBackground(); }
+  app = 'map'; $('hud').classList.add('hidden'); $('effects').classList.add('hidden'); $('duoBtns').classList.add('hidden'); let nx = nextOpen();
+  mapReg = reg === undefined ? Math.floor((nx - 1) / 5) : reg; if (mapReg !== PG.reg) { PG.reg = mapReg; saveP(); } nx = nextOpen(); const th = LV[mapReg * 5][0]; if (themeIdx !== th) { themeIdx = th; items = []; buildBackground(); }
   const l0 = mapReg * 5 + 1;
   showCard(`<h2>🗺️ ${REGIONS[mapReg].n}</h2>
     <div class="regs">${REGIONS.map((r, i) => `<button data-act="reg" data-i="${i}" class="${i === mapReg ? 'on' : ''} ${isOpen(i * 5 + 1) ? '' : 'lock'}" aria-label="${r.n}">${isOpen(i * 5 + 1) ? r.i : '🔒'}<small>${[1, 2, 3, 4, 5].reduce((s, k) => s + starN(i * 5 + k), 0)}/15</small></button>`).join('')}</div>
@@ -2838,7 +2838,7 @@ function setupLevel() {
   genLevel(level); genVeins(); coins = []; waterJets = []; eachP(i => { combo = 0; comboShow = 0; resetHook(); hook.phase = i ? Math.PI : 0; hook.score = 0; });
   levelStats = {}; finishing = false; tickSecond = -1; levelTime = 0;
 }
-function playLevel(n) { level = clamp(n, 1, NLV); setupLevel(); showIntro(); }
+function playLevel(n) { level = clamp(n, 1, NLV); PG.reg = Math.floor((level - 1) / 5); setupLevel(); showIntro(); }
 function beginLevel() {
   hideCard(); app = 'play'; fx = {}; for (const k in PG.next) if (PG.next[k] && k !== 'dyn') fx[k] = true; PG.next = {}; saveP();
   let seen = true; try { seen = !!localStorage.getItem('fxhand_dv2'); } catch (e) {} hintTimer = nP === 1 && mode !== 'camera' && !seen ? 0 : level <= 2 || nP === 2 || mode === 'camera' ? 5 : 0;
@@ -2860,7 +2860,7 @@ function doAction(act, el) {
     case 'duocam': startGame('camera', 2); break;
     case 'map': showMap(app === 'menu' ? undefined : Math.floor((level - 1) / 5)); break;
     case 'reg': if (isOpen(+v * 5 + 1)) showMap(+v); else { sfx.no(); toast('Qua hết màn ở vùng trước để mở <b>' + REGIONS[+v].n + '</b>'); } break;
-    case 'lv': if (isOpen(+v)) playLevel(+v); else { sfx.no(); toast('Hãy qua màn ' + (PG.open) + ' trước nhé'); } break;
+    case 'lv': if (isOpen(+v)) playLevel(+v); else { sfx.no(); toast('Hãy qua màn ' + (+v - 1) + ' trước nhé'); } break;
     case 'begin': beginLevel(); break;
     case 'store': stopAuto(); showStore(); break;
     case 'tab': storeTab = v; shopHl = -1; renderShop(); break;
